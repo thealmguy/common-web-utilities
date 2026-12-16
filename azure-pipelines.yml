@@ -40,14 +40,35 @@ stages:
                 command: pack
                 versioningScheme: byEnvVar
                 versionEnvVar: versionFull
-          - script: |
-              set -e
-              sudo apt-get update
-              sudo apt-get install -y mono-complete
-            displayName: 'Install Mono for NuGet'
+          - task: PublishPipelineArtifact@1
+            displayName: 'Publish package artifact'
+            inputs:
+              targetPath: '$(Build.ArtifactStagingDirectory)/CMCS.Common.WebUtilities.$(versionFull).nupkg'
+              artifact: 'nuget-package'
+      - job: PublishPackage
+        displayName: 'Publish Package'
+        dependsOn: BuildLibrary
+        pool:
+          vmImage: 'windows-latest'
+        steps:
+          - checkout: none
+          - task: DownloadPipelineArtifact@2
+            displayName: 'Download package artifact'
+            inputs:
+              buildType: current
+              artifactName: 'nuget-package'
+              targetPath: '$(Build.ArtifactStagingDirectory)'
+          - pwsh: |
+              if (-not (Test-Path -LiteralPath $env:PACKAGE_PATH -PathType Leaf)) {
+                throw "Package artifact was not found: $env:PACKAGE_PATH"
+              }
+            displayName: 'Verify package artifact'
+            env:
+              PACKAGE_PATH: '$(Build.ArtifactStagingDirectory)/CMCS.Common.WebUtilities.$(versionFull).nupkg'
           - task: NuGetCommand@2
             displayName: 'NuGet push'
             inputs:
               command: push
+              packagesToPush: '$(Build.ArtifactStagingDirectory)/CMCS.Common.WebUtilities.$(versionFull).nupkg'
               nuGetFeedType: external
               publishFeedCredentials: 'Nuget.org'
