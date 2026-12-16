@@ -7,6 +7,7 @@ using Microsoft.Net.Http.Headers;
 using NSubstitute;
 using NUnit.Framework;
 using System.Net;
+using Assert = NUnit.Framework.Legacy.ClassicAssert;
 
 namespace CMCS.Common.WebUtilities.Testing.RedirectRules
 {

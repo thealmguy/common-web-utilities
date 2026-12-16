@@ -1,6 +1,8 @@
 # Common-Web-Utilities
 A collection of helpers and utilities for asp.net core sites
 
+This package targets .NET 10 and requires ASP.NET Core 10.
+
 There is a sample web project included in this repo. Simply clone and run the project to see a working implementation.
 
 For help and support, please open an issue.
